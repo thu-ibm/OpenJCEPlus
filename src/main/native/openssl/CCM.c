@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <openssl/crypto.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/proverr.h>
@@ -41,53 +40,6 @@ typedef struct {
     int             updateCount; /* Number of CCM_update calls */
 } CipherContext;
 
-/* A pinned Java byte array, remembering whether the JVM handed us a copy. */
-typedef struct {
-    jbyteArray arr;
-    jbyte     *p;
-    jboolean   isCopy;
-    jsize      len;
-} PinnedArray;
-
-/* Pins arr. Returns 1 on success, 0 on failure (exception thrown). */
-static int pinArray(JNIEnv *env, PinnedArray *pa, jbyteArray arr, const char *errorMsg)
-{
-    pa->arr    = arr;
-    pa->p      = NULL;
-    pa->isCopy = JNI_FALSE;
-    pa->len    = 0;
-
-    pa->p = (*env)->GetByteArrayElements(env, arr, &pa->isCopy);
-    if (pa->p == NULL) {
-        throwOSSLException(env, 0, errorMsg);
-        return 0;
-    }
-    pa->len = (*env)->GetArrayLength(env, arr);
-    return 1;
-}
-
-/*
- * Releases a pinned array. If the JVM gave us a copy and cleanse is set, the
- * copy is zeroed before being freed (after writing it back when commit is set).
- * Safe to call with an exception pending and with an unpinned array.
- */
-static void unpinArray(JNIEnv *env, PinnedArray *pa, int commit, int cleanse)
-{
-    if (pa->p == NULL) {
-        return;
-    }
-    if (cleanse && pa->isCopy == JNI_TRUE) {
-        if (commit) {
-            (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, JNI_COMMIT);
-        }
-        OPENSSL_cleanse(pa->p, (size_t)pa->len);
-        (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, JNI_ABORT);
-    } else {
-        (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, commit ? 0 : JNI_ABORT);
-    }
-    pa->p = NULL;
-}
-
 /* Validates the AAD arguments. Returns 1 if valid, 0 otherwise (exception thrown). */
 static int checkAad(JNIEnv *env, jbyteArray aad, jint aadLen, const char *msg)
 {
@@ -99,110 +51,6 @@ static int checkAad(JNIEnv *env, jbyteArray aad, jint aadLen, const char *msg)
         return checkRange(env, aad, 0, aadLen, msg);
     }
     return 1;
-}
-
-/*
- * Class:     com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation
- * Method:    CIPHER_create
- * Signature: (JLjava/lang/String;)J
- */
-JNIEXPORT jlong JNICALL
-Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_CIPHER_1create(
-    JNIEnv *env, jclass cls, jlong osslContextId, jstring cipherName)
-{
-    const char    *cipherNameChars = NULL;
-    CipherContext *cipherCtx       = NULL;
-    jlong          retCipher       = 0;
-
-    (void)cls;
-    (void)osslContextId;
-
-    ERR_clear_error();
-
-    if (cipherName == NULL) {
-        throwOSSLException(env, 0, "CIPHER_create: cipherName is null");
-        goto cleanup;
-    }
-
-    cipherNameChars = getStringUTFCharsSafe(env, cipherName,
-                                            "CIPHER_create: GetStringUTFChars failed");
-    if (cipherNameChars == NULL) {
-        goto cleanup;
-    }
-
-    if (debug) {
-        gslogMessage("CIPHER_create: cipher=%s", cipherNameChars);
-    }
-
-    cipherCtx = (CipherContext *)mallocSafe(env, sizeof(CipherContext),
-                                            "CIPHER_create: malloc CipherContext failed");
-    if (cipherCtx == NULL) {
-        goto cleanup;
-    }
-
-    cipherCtx->cipher      = NULL;
-    cipherCtx->ctx         = NULL;
-    cipherCtx->tagLen      = 0;
-    cipherCtx->updateCount = 0;
-
-    cipherCtx->cipher = EVP_CIPHER_fetch(NULL, cipherNameChars, NULL);
-    if (cipherCtx->cipher == NULL) {
-        throwOSSLException(env, 0, "CIPHER_create: EVP_CIPHER_fetch failed");
-        osslCheckStatus();
-        goto cleanup;
-    }
-
-    cipherCtx->ctx = EVP_CIPHER_CTX_new();
-    if (cipherCtx->ctx == NULL) {
-        throwOSSLException(env, 0, "CIPHER_create: EVP_CIPHER_CTX_new failed");
-        osslCheckStatus();
-        goto cleanup;
-    }
-
-    retCipher = (jlong)((intptr_t)cipherCtx);
-
-cleanup:
-    releaseStringUTFChars(env, cipherName, cipherNameChars);
-    if (retCipher == 0 && cipherCtx != NULL) {
-        if (cipherCtx->ctx != NULL) {
-            EVP_CIPHER_CTX_free(cipherCtx->ctx);
-        }
-        if (cipherCtx->cipher != NULL) {
-            EVP_CIPHER_free(cipherCtx->cipher);
-        }
-        free(cipherCtx);
-    }
-    return retCipher;
-}
-
-/*
- * Class:     com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation
- * Method:    CIPHER_delete
- * Signature: (JJ)V
- */
-JNIEXPORT void JNICALL
-Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_CIPHER_1delete(
-    JNIEnv *env, jclass cls, jlong osslContextId, jlong cipherId)
-{
-    CipherContext *cipherCtx = (CipherContext *)((intptr_t)cipherId);
-
-    (void)env;
-    (void)cls;
-    (void)osslContextId;
-
-    if (cipherCtx == NULL) {
-        return;
-    }
-
-    if (cipherCtx->ctx != NULL) {
-        EVP_CIPHER_CTX_free(cipherCtx->ctx);
-        cipherCtx->ctx = NULL;
-    }
-    if (cipherCtx->cipher != NULL) {
-        EVP_CIPHER_free(cipherCtx->cipher);
-        cipherCtx->cipher = NULL;
-    }
-    free(cipherCtx);
 }
 
 /*
