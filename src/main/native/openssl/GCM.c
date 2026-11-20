@@ -190,6 +190,11 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1updat
         goto cleanup;
     }
 
+    if (inputLen < 0) {
+        throwOSSLException(env, 0, "GCM_update: negative input length");
+        goto cleanup;
+    }
+
     if (inputLen > 0) {
         if (!checkRange(env, input, inputOffset, inputLen, "GCM_update: invalid input range") ||
             !checkRange(env, output, outputOffset, inputLen, "GCM_update: output buffer too small")) {
