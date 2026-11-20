@@ -46,6 +46,9 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
     private String osslVersion = unobtainedValue;
     private String osslInstallPath = unobtainedValue;
 
+    private static final byte[] EMPTY_BYTE_ARRAY = new byte[0];
+    private static final int DEFAULT_GCM_TAG_LEN = 16;
+
     // The following is a special String instance to indicate that a
     // value has not yet been obtained.  We do this because some values
     // may be null and we only want to query the value one time.
@@ -326,82 +329,71 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public void CIPHER_init(long cipherId, int isEncrypt, int paddingId, byte[] key, byte[] iv) throws OpenSSLException {
-        // NativeOpenSSLImplementation.CIPHER_init(osslContext.getId(), cipherId, isEncrypt, paddingId, key, iv);
-        throw new UnsupportedOperationException("CIPHER_init");
+        NativeOpenSSLImplementation.CIPHER_init(osslContext.getId(), cipherId, isEncrypt, paddingId, key, iv);
     }
 
     @Override
     public void CIPHER_clean(long cipherId) throws OpenSSLException {
-        // NativeOpenSSLImplementation.CIPHER_clean(osslContext.getId(), cipherId);
-        throw new UnsupportedOperationException("CIPHER_clean");
+        NativeOpenSSLImplementation.CIPHER_clean(osslContext.getId(), cipherId);
     }
 
     @Override
     public void CIPHER_setPadding(long cipherId, int paddingId) throws OpenSSLException {
-        // NativeOpenSSLImplementation.CIPHER_setPadding(osslContext.getId(), cipherId, paddingId);
-        throw new UnsupportedOperationException("CIPHER_setPadding");
+        NativeOpenSSLImplementation.CIPHER_setPadding(osslContext.getId(), cipherId, paddingId);
     }
 
     @Override
     public int CIPHER_getBlockSize(long cipherId) {
-        // return NativeOpenSSLImplementation.CIPHER_getBlockSize(osslContext.getId(), cipherId);
-        throw new UnsupportedOperationException("CIPHER_getBlockSize");
+        return NativeOpenSSLImplementation.CIPHER_getBlockSize(osslContext.getId(), cipherId);
     }
 
     @Override
     public int CIPHER_getKeyLength(long cipherId) {
-        // return NativeOpenSSLImplementation.CIPHER_getKeyLength(osslContext.getId(), cipherId);
-        throw new UnsupportedOperationException("CIPHER_getKeyLength");
+        return NativeOpenSSLImplementation.CIPHER_getKeyLength(osslContext.getId(), cipherId);
     }
 
     @Override
     public int CIPHER_getIVLength(long cipherId) {
-        // return NativeOpenSSLImplementation.CIPHER_getIVLength(osslContext.getId(), cipherId);
-        throw new UnsupportedOperationException("CIPHER_getIVLength");
+        return NativeOpenSSLImplementation.CIPHER_getIVLength(osslContext.getId(), cipherId);
     }
 
     @Override
     public int CIPHER_getOID(long cipherId) {
-        // return NativeOpenSSLImplementation.CIPHER_getOID(osslContext.getId(), cipherId);
-        throw new UnsupportedOperationException("CIPHER_getOID");
+        return NativeOpenSSLImplementation.CIPHER_getOID(osslContext.getId(), cipherId);
     }
 
     @Override
     public int CIPHER_encryptUpdate(long cipherId, byte[] plaintext, int plaintextOffset, int plaintextLen,
             byte[] ciphertext, int ciphertextOffset, boolean needsReinit) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.CIPHER_encryptUpdate(osslContext.getId(), cipherId,
-        //     plaintext, plaintextOffset, plaintextLen, ciphertext, ciphertextOffset, needsReinit);
-        throw new UnsupportedOperationException("CIPHER_encryptUpdate");
+        return NativeOpenSSLImplementation.CIPHER_encryptUpdate(osslContext.getId(), cipherId,
+                plaintext, plaintextOffset, plaintextLen, ciphertext, ciphertextOffset, needsReinit);
     }
 
     @Override
     public int CIPHER_decryptUpdate(long cipherId, byte[] ciphertext, int cipherOffset, int cipherLen,
             byte[] plaintext, int plaintextOffset, boolean needsReinit) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.CIPHER_decryptUpdate(osslContext.getId(), cipherId,
-        //     ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, needsReinit);
-        throw new UnsupportedOperationException("CIPHER_decryptUpdate");
+        return NativeOpenSSLImplementation.CIPHER_decryptUpdate(osslContext.getId(), cipherId,
+                ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, needsReinit);
     }
 
     @Override
     public int CIPHER_encryptFinal(long cipherId, byte[] input, int inOffset, int inLen, byte[] ciphertext,
             int ciphertextOffset, boolean needsReinit) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.CIPHER_encryptFinal(osslContext.getId(), cipherId,
-        //     input, inOffset, inLen, ciphertext, ciphertextOffset, needsReinit);
-        throw new UnsupportedOperationException("CIPHER_encryptFinal");
+        return NativeOpenSSLImplementation.CIPHER_encryptFinal(osslContext.getId(), cipherId,
+                input, inOffset, inLen, ciphertext, ciphertextOffset, needsReinit);
     }
 
     @Override
     public int CIPHER_decryptFinal(long cipherId, byte[] ciphertext, int cipherOffset, int cipherLen,
             byte[] plaintext, int plaintextOffset, boolean needsReinit) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.CIPHER_decryptFinal(osslContext.getId(), cipherId,
-        //     ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, needsReinit);
-        throw new UnsupportedOperationException("CIPHER_decryptFinal");
+        return NativeOpenSSLImplementation.CIPHER_decryptFinal(osslContext.getId(), cipherId,
+                ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, needsReinit);
     }
 
     @Override
     public long checkHardwareSupport() {
-        // return NativeOpenSSLImplementation.checkHardwareSupport(osslContext.getId());
-        throw new UnsupportedOperationException("checkHardwareSupport");
+        // z/OS hardware AES acceleration is not available via OpenSSL
+        return -1;
     }
 
     @Override
@@ -511,130 +503,240 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public long do_GCM_checkHardwareGCMSupport() {
-        // return NativeOpenSSLImplementation.do_GCM_checkHardwareGCMSupport(osslContext.getId());
-        throw new UnsupportedOperationException("do_GCM_checkHardwareGCMSupport");
+        // No z/OS-style hardware GCM support on x86; OpenSSL uses AES-NI internally.
+        return -1;
     }
 
     @Override
     public int do_GCM_encryptFastJNI_WithHardwareSupport(int keyLen, int ivLen, int inOffset, int inLen,
             int ciphertextOffset, int aadLen, int tagLen, long parameterBuffer, byte[] input, int inputOffset,
             byte[] output, int outputOffset) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_encryptFastJNI_WithHardwareSupport(keyLen, ivLen,
-        //     inOffset, inLen, ciphertextOffset, aadLen, tagLen, parameterBuffer,
-        //     input, inputOffset, output, outputOffset);
-        throw new UnsupportedOperationException("do_GCM_encryptFastJNI_WithHardwareSupport");
+        throw new UnsupportedOperationException("do_GCM_encryptFastJNI_WithHardwareSupport not supported by OpenSSL backend");
     }
 
     @Override
     public int do_GCM_encryptFastJNI(long gcmCtx, int keyLen, int ivLen, int inOffset, int inLen, int ciphertextOffset,
             int aadLen, int tagLen, long parameterBuffer, long inputBuffer, long outputBuffer) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_encryptFastJNI(osslContext.getId(), gcmCtx, keyLen, ivLen, inOffset, inLen,
-        //     ciphertextOffset, aadLen, tagLen, parameterBuffer, inputBuffer, outputBuffer);
-        throw new UnsupportedOperationException("do_GCM_encryptFastJNI");
+        throw new UnsupportedOperationException("do_GCM_encryptFastJNI not supported by OpenSSL backend");
     }
 
     @Override
     public int do_GCM_decryptFastJNI_WithHardwareSupport(int keyLen, int ivLen, int inOffset, int inLen,
             int ciphertextOffset, int aadLen, int tagLen, long parameterBuffer, byte[] input, int inputOffset,
             byte[] output, int outputOffset) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_decryptFastJNI_WithHardwareSupport(keyLen, ivLen, inOffset, inLen,
-        //     ciphertextOffset, aadLen, tagLen, parameterBuffer, input, inputOffset, output, outputOffset);
-        throw new UnsupportedOperationException("do_GCM_decryptFastJNI_WithHardwareSupport");
+        throw new UnsupportedOperationException("do_GCM_decryptFastJNI_WithHardwareSupport not supported by OpenSSL backend");
     }
 
     @Override
     public int do_GCM_decryptFastJNI(long gcmCtx, int keyLen, int ivLen, int ciphertextOffset, int ciphertextLen,
             int plainOffset, int aadLen, int tagLen, long parameterBuffer, long inputBuffer, long outputBuffer)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_decryptFastJNI(osslContext.getId(), gcmCtx, keyLen, ivLen,
-        //     ciphertextOffset, ciphertextLen, plainOffset, aadLen, tagLen, parameterBuffer, inputBuffer, outputBuffer);
-        throw new UnsupportedOperationException("do_GCM_decryptFastJNI");
+        throw new UnsupportedOperationException("do_GCM_decryptFastJNI not supported by OpenSSL backend");
     }
 
     @Override
     public int do_GCM_encrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] input, int inOffset,
             int inLen, byte[] ciphertext, int ciphertextOffset, byte[] aad, int aadLen, byte[] tag, int tagLen)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_encrypt(osslContext.getId(), gcmCtx, key, keyLen, iv, ivLen,
-        //     input, inOffset, inLen, ciphertext, ciphertextOffset, aad, aadLen, tag, tagLen);
-        throw new UnsupportedOperationException("do_GCM_encrypt");
+        if (ciphertextOffset < 0 || inLen < 0 || ciphertextOffset + inLen > ciphertext.length) {
+            throw new OpenSSLException("GCM encrypt: ciphertext buffer too small or invalid offset");
+        }
+        if (tagLen < 0 || tagLen > tag.length) {
+            throw new OpenSSLException("GCM encrypt: tag buffer too small");
+        }
+        int ctxKeyLen = CIPHER_getKeyLength(gcmCtx);
+        if (ctxKeyLen > 0 && keyLen != ctxKeyLen) {
+            throw new OpenSSLException("GCM encrypt: key length " + keyLen
+                    + " does not match context cipher key length " + ctxKeyLen);
+        }
+        try {
+            // Native GCM_init requires tagLen >= 4 bytes. Clamp up for the native call;
+            // only the requested tagLen bytes are returned to the caller.
+            int nativeTagLen = Math.max(tagLen, 4);
+            NativeOpenSSLImplementation.GCM_init(osslContext.getId(), gcmCtx, 1, key, iv, nativeTagLen);
+            byte[] combinedOutput = new byte[inLen + nativeTagLen];
+            int totalLen = NativeOpenSSLImplementation.GCM_encryptFinal(osslContext.getId(), gcmCtx,
+                    input, inOffset, inLen, combinedOutput, 0, aad, aadLen, nativeTagLen);
+            int cipherLen = Math.max(0, totalLen - nativeTagLen);
+            System.arraycopy(combinedOutput, 0, ciphertext, ciphertextOffset, cipherLen);
+            System.arraycopy(combinedOutput, cipherLen, tag, 0, tagLen);
+            return 0;
+        } catch (IllegalArgumentException e) {
+            throw new OpenSSLException("Invalid GCM encryption parameters: " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new OpenSSLException("Unexpected error during GCM encryption: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_decrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] ciphertext,
             int cipherOffset, int cipherLen, byte[] plaintext, int plaintextOffset, byte[] aad, int aadLen, int tagLen)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_decrypt(osslContext.getId(), gcmCtx, key, keyLen, iv, ivLen,
-        //     ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, aad, aadLen, tagLen);
-        throw new UnsupportedOperationException("do_GCM_decrypt");
+        if (cipherOffset < 0 || cipherLen < 0 || tagLen < 0 ||
+                cipherOffset + cipherLen + tagLen > ciphertext.length) {
+            throw new OpenSSLException("GCM decrypt: ciphertext buffer too small or invalid offset/length");
+        }
+        int ctxKeyLen = CIPHER_getKeyLength(gcmCtx);
+        if (ctxKeyLen > 0 && keyLen != ctxKeyLen) {
+            throw new OpenSSLException("GCM decrypt: key length " + keyLen
+                    + " does not match context cipher key length " + ctxKeyLen);
+        }
+        try {
+            // Native GCM_init requires tagLen >= 4 bytes. Clamp up; only tagLen bytes of
+            // ciphertext are the actual tag — pad with zeros if the tag is short.
+            int nativeTagLen = Math.max(tagLen, 4);
+            byte[] combinedInput = new byte[cipherLen + nativeTagLen];
+            System.arraycopy(ciphertext, cipherOffset, combinedInput, 0, cipherLen);
+            System.arraycopy(ciphertext, cipherOffset + cipherLen, combinedInput, cipherLen, tagLen);
+            NativeOpenSSLImplementation.GCM_init(osslContext.getId(), gcmCtx, 0, key, iv, nativeTagLen);
+            NativeOpenSSLImplementation.GCM_decryptFinal(osslContext.getId(), gcmCtx,
+                    combinedInput, 0, combinedInput.length, plaintext, plaintextOffset, aad, aadLen, nativeTagLen);
+            return 0;
+        } catch (IllegalArgumentException e) {
+            throw new OpenSSLException("Invalid GCM decryption parameters: " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new OpenSSLException("Unexpected error during GCM decryption: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_FinalForUpdateEncrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] input,
             int inOffset, int inLen, byte[] ciphertext, int ciphertextOffset, byte[] aad, int aadLen, byte[] tag,
             int tagLen) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_FinalForUpdateEncrypt(osslContext.getId(), gcmCtx, key, keyLen, iv, ivLen,
-        //     input, inOffset, inLen, ciphertext, ciphertextOffset, aad, aadLen, tag, tagLen);
-        throw new UnsupportedOperationException("do_GCM_FinalForUpdateEncrypt");
+        // AAD was already consumed in do_GCM_InitForUpdateEncrypt; ignore aad here.
+        try {
+            int totalLen = NativeOpenSSLImplementation.GCM_encryptFinal(osslContext.getId(), gcmCtx,
+                    input, inOffset, inLen, ciphertext, ciphertextOffset, null, 0, tagLen);
+            if (totalLen != inLen + tagLen) {
+                throw new OpenSSLException("GCM encrypt final: unexpected output length " + totalLen
+                        + " (expected " + (inLen + tagLen) + ")");
+            }
+            System.arraycopy(ciphertext, ciphertextOffset + inLen, tag, 0, tagLen);
+            return 0;
+        } catch (OpenSSLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OpenSSLException(e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_FinalForUpdateDecrypt(long gcmCtx, byte[] ciphertext, int cipherOffset, int cipherLen,
             byte[] plaintext, int plaintextOffset, int plaintextlen, byte[] aad, int aadLen, int tagLen)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_FinalForUpdateDecrypt(osslContext.getId(), gcmCtx,
-        //     ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, plaintextlen, aad, aadLen, tagLen);
-        throw new UnsupportedOperationException("do_GCM_FinalForUpdateDecrypt");
+        // AAD was already consumed in do_GCM_InitForUpdateDecrypt; ignore aad here.
+        // A tag-mismatch from OpenSSL surfaces as an exception from GCM_decryptFinal.
+        try {
+            NativeOpenSSLImplementation.GCM_decryptFinal(osslContext.getId(), gcmCtx,
+                    ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, null, 0, tagLen);
+            return 0;
+        } catch (OpenSSLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OpenSSLException("GCM decrypt final failed: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_UpdForUpdateEncrypt(long gcmCtx, byte[] input, int inOffset, int inLen, byte[] ciphertext,
             int ciphertextOffset) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_UpdForUpdateEncrypt(osslContext.getId(), gcmCtx,
-        //     input, inOffset, inLen, ciphertext, ciphertextOffset);
-        throw new UnsupportedOperationException("do_GCM_UpdForUpdateEncrypt");
+        try {
+            int outLen = NativeOpenSSLImplementation.GCM_update(osslContext.getId(), gcmCtx, 1,
+                    input, inOffset, inLen, ciphertext, ciphertextOffset, null, 0);
+            if (outLen < 0) {
+                throw new OpenSSLException("GCM update (encrypt) failed with code: " + outLen);
+            }
+            return 0;
+        } catch (OpenSSLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OpenSSLException(e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_UpdForUpdateDecrypt(long gcmCtx, byte[] ciphertext, int cipherOffset, int cipherLen,
             byte[] plaintext, int plaintextOffset) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_UpdForUpdateDecrypt(osslContext.getId(), gcmCtx,
-        //     ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset);
-        throw new UnsupportedOperationException("do_GCM_UpdForUpdateDecrypt");
+        try {
+            int outLen = NativeOpenSSLImplementation.GCM_update(osslContext.getId(), gcmCtx, 0,
+                    ciphertext, cipherOffset, cipherLen, plaintext, plaintextOffset, null, 0);
+            if (outLen < 0) {
+                throw new OpenSSLException("GCM update (decrypt) failed with code: " + outLen);
+            }
+            return 0;
+        } catch (OpenSSLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OpenSSLException(e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_InitForUpdateEncrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] aad,
             int aadLen) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_InitForUpdateEncrypt(osslContext.getId(), gcmCtx,
-        //     key, keyLen, iv, ivLen, aad, aadLen);
-        throw new UnsupportedOperationException("do_GCM_InitForUpdateEncrypt");
+        int ctxKeyLen = CIPHER_getKeyLength(gcmCtx);
+        if (ctxKeyLen > 0 && keyLen != ctxKeyLen) {
+            throw new OpenSSLException("GCM init (update encrypt): key length " + keyLen
+                    + " does not match context cipher key length " + ctxKeyLen);
+        }
+        try {
+            NativeOpenSSLImplementation.GCM_init(osslContext.getId(), gcmCtx, 1, key, iv, DEFAULT_GCM_TAG_LEN);
+            if (aad != null && aadLen > 0) {
+                NativeOpenSSLImplementation.GCM_update(osslContext.getId(), gcmCtx, 1,
+                        EMPTY_BYTE_ARRAY, 0, 0, EMPTY_BYTE_ARRAY, 0, aad, aadLen);
+            }
+            return 0;
+        } catch (Exception e) {
+            throw new OpenSSLException("GCM init for update encrypt failed: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public int do_GCM_InitForUpdateDecrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] aad,
             int aadLen) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.do_GCM_InitForUpdateDecrypt(osslContext.getId(), gcmCtx,
-        //     key, keyLen, iv, ivLen, aad, aadLen);
-        throw new UnsupportedOperationException("do_GCM_InitForUpdateDecrypt");
+        int ctxKeyLen = CIPHER_getKeyLength(gcmCtx);
+        if (ctxKeyLen > 0 && keyLen != ctxKeyLen) {
+            throw new OpenSSLException("GCM init (update decrypt): key length " + keyLen
+                    + " does not match context cipher key length " + ctxKeyLen);
+        }
+        try {
+            NativeOpenSSLImplementation.GCM_init(osslContext.getId(), gcmCtx, 0, key, iv, DEFAULT_GCM_TAG_LEN);
+            if (aad != null && aadLen > 0) {
+                NativeOpenSSLImplementation.GCM_update(osslContext.getId(), gcmCtx, 0,
+                        EMPTY_BYTE_ARRAY, 0, 0, EMPTY_BYTE_ARRAY, 0, aad, aadLen);
+            }
+            return 0;
+        } catch (Exception e) {
+            throw new OpenSSLException("GCM init for update decrypt failed: " + e.getMessage(), e);
+        }
     }
 
     @Override
     public void do_GCM_delete() throws OpenSSLException {
-        // NativeOpenSSLImplementation.do_GCM_delete(osslContext.getId());
-        throw new UnsupportedOperationException("do_GCM_delete");
+        // No-op for OpenSSL backend — GCM contexts are managed explicitly via create/free.
     }
 
     @Override
     public void free_GCM_ctx(long gcmContextId) throws OpenSSLException {
-        // NativeOpenSSLImplementation.free_GCM_ctx(osslContext.getId(), gcmContextId);
-        throw new UnsupportedOperationException("free_GCM_ctx");
+        NativeOpenSSLImplementation.CIPHER_delete(osslContext.getId(), gcmContextId);
     }
 
     @Override
     public long create_GCM_context() throws OpenSSLException {
-        // return NativeOpenSSLImplementation.create_GCM_context(osslContext.getId());
-        throw new UnsupportedOperationException("create_GCM_context");
+        // Default to AES-128-GCM; key size is set properly on first GCM_init call.
+        return NativeOpenSSLImplementation.CIPHER_create(osslContext.getId(), "AES-128-GCM");
+    }
+
+    @Override
+    public long create_GCM_context(int keySize) throws OpenSSLException {
+        String cipherName;
+        switch (keySize) {
+            case 16: cipherName = "AES-128-GCM"; break;
+            case 24: cipherName = "AES-192-GCM"; break;
+            case 32: cipherName = "AES-256-GCM"; break;
+            default: cipherName = "AES-128-GCM"; break;
+        }
+        return NativeOpenSSLImplementation.CIPHER_create(osslContext.getId(), cipherName);
     }
 
     @Override

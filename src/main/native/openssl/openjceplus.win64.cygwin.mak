@@ -17,12 +17,14 @@ OBJS= \
 	BuildDate.obj \
 	CCM.obj \
 	Digest.obj \
+	GCM.obj \
 	KEM.obj \
 	MLKey.obj \
 	Random.obj \
 	SharedJNIUtils.obj \
 	SignaturePQC.obj \
 	StaticStub.obj \
+	SymmetricCipher.obj \
 	Utils.obj
 
 TARGET = libopenjceplus_64.dll

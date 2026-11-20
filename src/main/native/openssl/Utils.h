@@ -10,6 +10,8 @@
 #define _UTILS_H
 
 #include <jni.h>
+#include <openssl/crypto.h>
+#include <openssl/evp.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -68,11 +70,49 @@ void releaseStringUTFChars(JNIEnv *env, jstring javaString, const char *str);
 jbyte *getByteArrayElementsSafe(JNIEnv *env, jbyteArray array, const char *errorMsg);
 void releaseByteArrayElements(JNIEnv *env, jbyteArray array, jbyte *bytes, jint mode);
 
+/*
+ * A pinned Java byte array, tracking whether the JVM handed us a copy.
+ * Initialise with {0} before use.
+ */
+typedef struct {
+    jbyteArray arr;
+    jbyte     *p;
+    jboolean   isCopy;
+    jsize      len;
+} PinnedArray;
+
+/*
+ * Pins arr via GetByteArrayElements.
+ * Returns 1 on success, 0 on failure (exception already thrown).
+ */
+int pinArray(JNIEnv *env, PinnedArray *pa, jbyteArray arr, const char *errorMsg);
+
+/*
+ * Releases a pinned array. If the JVM gave us a copy and cleanse is set,
+ * the copy is zeroed before being freed (after writing it back when commit
+ * is set). Safe to call with an exception pending or with an unpinned array.
+ */
+void unpinArray(JNIEnv *env, PinnedArray *pa, int commit, int cleanse);
+
+/*
+ * Internal cipher context - opaque handle exchanged as jlong with Java.
+ * Shared across SymmetricCipher, CCM, and GCM implementations.
+ */
+typedef struct {
+    EVP_CIPHER_CTX *ctx;        /* OpenSSL cipher context */
+    EVP_CIPHER     *cipher;     /* Fetched cipher (EVP_CIPHER_fetch) */
+    int             blockSize;  /* Cipher block size in bytes */
+    unsigned char  *iv;         /* IV given to CIPHER_init (for needsReinit) */
+    int             ivLen;      /* IV length in bytes */
+    int             tagLen;      /* Authentication tag length */
+    int             updateCount; /* Number of update calls */
+} CipherContext;
+
 //============================================================================
 // Validation helpers
 //============================================================================
 
-int checkRange(JNIEnv *env, jbyteArray arr, jint off, jint required, const char *msg);
+int checkRange(JNIEnv *env, jbyteArray arr, jint off, jlong required, const char *msg);
 
 //============================================================================
 // Memory helpers

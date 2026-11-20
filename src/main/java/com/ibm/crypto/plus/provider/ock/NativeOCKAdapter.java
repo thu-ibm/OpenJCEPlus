@@ -598,6 +598,11 @@ public abstract class NativeOCKAdapter implements NativeInterface {
     }
 
     @Override
+    public long create_GCM_context(int keySize) throws OCKException {
+        return create_GCM_context();
+    }
+
+    @Override
     public long do_CCM_checkHardwareCCMSupport() {
         return NativeOCKImplementation.do_CCM_checkHardwareCCMSupport(ockContext.getId());
     }

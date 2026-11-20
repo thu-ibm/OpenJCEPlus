@@ -17,12 +17,14 @@ OBJS= \
 	$(HOSTOUT)/BuildDate.obj \
 	$(HOSTOUT)/CCM.obj \
 	$(HOSTOUT)/Digest.obj \
+	$(HOSTOUT)/GCM.obj \
 	$(HOSTOUT)/KEM.obj \
 	$(HOSTOUT)/MLKey.obj \
 	$(HOSTOUT)/Random.obj \
 	$(HOSTOUT)/SharedJNIUtils.obj \
 	$(HOSTOUT)/SignaturePQC.obj \
 	$(HOSTOUT)/StaticStub.obj \
+	$(HOSTOUT)/SymmetricCipher.obj \
 	$(HOSTOUT)/Utils.obj
 
 ifndef OPENSSL_LIB_LOCATION

@@ -379,6 +379,25 @@ final class NativeOpenSSLImplementation extends NativeImplementation {
 
     static public native long create_GCM_context(long osslContextId) throws OpenSSLException;
 
+    // -------------------------------------------------------------------------
+    // New thin GCM JNI primitives (implemented in GCM.c)
+    // -------------------------------------------------------------------------
+
+    static public native void GCM_init(long osslContextId, long cipherId, int encrypt,
+            byte[] key, byte[] iv, int tagLen) throws OpenSSLException;
+
+    static public native int GCM_update(long osslContextId, long cipherId, int encrypt,
+            byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset,
+            byte[] aad, int aadLen) throws OpenSSLException;
+
+    static public native int GCM_encryptFinal(long osslContextId, long cipherId,
+            byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset,
+            byte[] aad, int aadLen, int tagLen) throws OpenSSLException;
+
+    static public native int GCM_decryptFinal(long osslContextId, long cipherId,
+            byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset,
+            byte[] aad, int aadLen, int tagLen) throws OpenSSLException;
+
     // =========================================================================
     // CCM Cipher functions
     // =========================================================================

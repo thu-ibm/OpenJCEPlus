@@ -1187,8 +1187,9 @@ public final class AESGCMCipher extends CipherSpi implements AESConstants, GCMCo
             throw new IllegalStateException(
                     "AAD must be supplied before encryption/decryption starts");
         }
-        this.authData = new byte[src.remaining()];
-        src.get(authData, 0, authData.length);
+        int remaining = src.remaining();
+        this.authData = new byte[remaining];
+        src.get(authData, 0, remaining);
     }
 
     private int fillOutputBuffer(byte[] finalBuf, int finalOffset, byte[] output, int outOfs,

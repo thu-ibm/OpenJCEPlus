@@ -275,6 +275,44 @@ void releaseByteArrayElements(JNIEnv *env, jbyteArray array, jbyte *bytes,
     }
 }
 
+int pinArray(JNIEnv *env, PinnedArray *pa, jbyteArray arr, const char *errorMsg)
+{
+    pa->arr    = arr;
+    pa->p      = NULL;
+    pa->isCopy = JNI_FALSE;
+    pa->len    = 0;
+
+    pa->p = (*env)->GetByteArrayElements(env, arr, &pa->isCopy);
+    if (pa->p == NULL) {
+        throwOSSLException(env, 0, errorMsg);
+        return 0;
+    }
+    pa->len = (*env)->GetArrayLength(env, arr);
+    return 1;
+}
+
+/*
+ * Releases a pinned array. If the JVM gave us a copy and cleanse is set, the
+ * copy is zeroed before being freed (after writing it back when commit is set).
+ * Safe to call with an exception pending and with an unpinned array.
+ */
+void unpinArray(JNIEnv *env, PinnedArray *pa, int commit, int cleanse)
+{
+    if (pa->p == NULL) {
+        return;
+    }
+    if (cleanse && pa->isCopy == JNI_TRUE) {
+        if (commit) {
+            (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, JNI_COMMIT);
+        }
+        OPENSSL_cleanse(pa->p, (size_t)pa->len);
+        (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, JNI_ABORT);
+    } else {
+        (*env)->ReleaseByteArrayElements(env, pa->arr, pa->p, commit ? 0 : JNI_ABORT);
+    }
+    pa->p = NULL;
+}
+
 //============================================================================
 // Validation helpers
 //============================================================================
@@ -284,7 +322,7 @@ void releaseByteArrayElements(JNIEnv *env, jbyteArray array, jbyte *bytes,
  * accepted only when required == 0.
  * Returns 1 if valid, 0 otherwise (exception already thrown).
  */
-int checkRange(JNIEnv *env, jbyteArray arr, jint off, jint required,
+int checkRange(JNIEnv *env, jbyteArray arr, jint off, jlong required,
                const char *msg) {
     jsize total;
 
@@ -300,7 +338,7 @@ int checkRange(JNIEnv *env, jbyteArray arr, jint off, jint required,
         return 0;
     }
     total = (*env)->GetArrayLength(env, arr);
-    if (off > total || (jlong)total - off < (jlong)required) {
+    if (off > total || (jlong)total - off < required) {
         throwOSSLException(env, 0, msg);
         return 0;
     }

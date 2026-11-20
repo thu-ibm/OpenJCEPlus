@@ -27,12 +27,14 @@ OBJS = \
 	${HOSTOUT}/BuildDate.o \
 	${HOSTOUT}/CCM.o \
 	${HOSTOUT}/Digest.o \
+	${HOSTOUT}/GCM.o \
 	${HOSTOUT}/KEM.o \
 	${HOSTOUT}/MLKey.o \
 	${HOSTOUT}/Random.o \
 	${HOSTOUT}/SharedJNIUtils.o \
 	${HOSTOUT}/SignaturePQC.o \
 	${HOSTOUT}/StaticStub.o \
+	${HOSTOUT}/SymmetricCipher.o \
 	${HOSTOUT}/Utils.o
 
 TARGET = ${HOSTOUT}/libopenjceplus.dylib
