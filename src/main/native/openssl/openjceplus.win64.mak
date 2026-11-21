@@ -17,6 +17,7 @@ OBJS= \
 	$(HOSTOUT)/BuildDate.obj \
 	$(HOSTOUT)/Digest.obj \
 	$(HOSTOUT)/KEM.obj \
+	$(HOSTOUT)/KeyWrap.obj \
 	$(HOSTOUT)/MLKey.obj \
 	$(HOSTOUT)/Random.obj \
 	$(HOSTOUT)/SharedJNIUtils.obj \

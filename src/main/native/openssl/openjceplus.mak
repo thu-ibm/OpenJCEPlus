@@ -17,6 +17,7 @@ OBJS = \
 	${HOSTOUT}/BuildDate.o \
 	${HOSTOUT}/Digest.o \
 	${HOSTOUT}/KEM.o \
+	${HOSTOUT}/KeyWrap.o \
 	${HOSTOUT}/MLKey.o \
 	${HOSTOUT}/Random.o \
 	${HOSTOUT}/SharedJNIUtils.o \

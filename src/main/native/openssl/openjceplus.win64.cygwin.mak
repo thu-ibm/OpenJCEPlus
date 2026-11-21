@@ -17,6 +17,7 @@ OBJS= \
 	BuildDate.obj \
 	Digest.obj \
 	KEM.obj \
+	KeyWrap.obj \
 	MLKey.obj \
 	Random.obj \
 	SharedJNIUtils.obj \

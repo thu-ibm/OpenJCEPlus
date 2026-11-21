@@ -414,8 +414,7 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
     @Override
     public byte[] CIPHER_KeyWraporUnwrap(byte[] key, byte[] KEK, int type)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.CIPHER_KeyWraporUnwrap(osslContext.getId(), key, KEK, type);
-        throw new UnsupportedOperationException("CIPHER_KeyWraporUnwrap");
+        return NativeOpenSSLImplementation.CIPHER_KeyWraporUnwrap(osslContext.getId(), key, KEK, type);
     }
 
     @Override
