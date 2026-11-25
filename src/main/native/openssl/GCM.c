@@ -66,10 +66,7 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1init(
     ERR_clear_error();
 
     if (cipherCtx == NULL || cipherCtx->ctx == NULL || cipherCtx->cipher == NULL) {
-        char errBuf[256];
-        snprintf(errBuf, sizeof(errBuf), "GCM_init: invalid cipher context: cipherCtx=%p, ctx=%p, cipher=%p",
-                 (void*)cipherCtx, cipherCtx ? (void*)cipherCtx->ctx : NULL, cipherCtx ? (void*)cipherCtx->cipher : NULL);
-        throwOSSLException(env, 0, errBuf);
+        throwOSSLException(env, 0, "GCM_init: invalid cipher context");
         goto cleanup;
     }
 
@@ -349,6 +346,10 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1encry
         goto cleanup;
     }
     totalOutLen += finalLen;
+    if (totalOutLen < 0 || totalOutLen > inputLen) {
+        throwOSSLException(env, 0, "GCM_encryptFinal: unexpected output length from EVP_CipherFinal_ex");
+        goto cleanup;
+    }
 
     /* Get authentication tag and append to output */
     if (EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_GET_TAG, (int)tagLen, tagBuf) != 1) {
@@ -491,6 +492,10 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1decry
         goto cleanup;
     }
     totalOutLen += finalLen;
+    if (totalOutLen < 0 || totalOutLen > actualInputLen) {
+        throwOSSLException(env, 0, "GCM_decryptFinal: unexpected output length from EVP_CipherFinal_ex");
+        goto cleanup;
+    }
 
     returnResult = totalOutLen;
 
