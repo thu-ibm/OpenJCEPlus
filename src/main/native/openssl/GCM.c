@@ -169,7 +169,6 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1updat
 
     (void)cls;
     (void)osslContextId;
-    (void)encrypt;
 
     ERR_clear_error();
 
@@ -180,6 +179,12 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1updat
 
     if (cipherCtx->tagLen == 0) {
         throwOSSLException(env, 0, "GCM_update: cipher context not initialised");
+        goto cleanup;
+    }
+
+    /* The direction must match the one given to GCM_init. */
+    if ((EVP_CIPHER_CTX_is_encrypting(cipherCtx->ctx) != 0) != (encrypt != 0)) {
+        throwOSSLException(env, 0, "GCM_update: direction does not match GCM_init");
         goto cleanup;
     }
 
@@ -363,6 +368,10 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1encry
     returnResult = totalOutLen;
 
 cleanup:
+    /* The context is consumed; drop the key schedule now rather than at the next init. */
+    if (ctx != NULL) {
+        EVP_CIPHER_CTX_reset(ctx);
+    }
     unpinArray(env, &aadPin, 0, 0);
     unpinArray(env, &inPin, 0, 1);   /* plaintext copy */
     unpinArray(env, &outPin, returnResult >= 0, 1);
@@ -500,6 +509,10 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_GCM_1decry
     returnResult = totalOutLen;
 
 cleanup:
+    /* The context is consumed; drop the key schedule now rather than at the next init. */
+    if (ctx != NULL) {
+        EVP_CIPHER_CTX_reset(ctx);
+    }
     /* Do not leave unauthenticated plaintext in a directly pinned output array. */
     if (returnResult < 0 && outPin.p != NULL && outPin.isCopy == JNI_FALSE) {
         OPENSSL_cleanse(outPin.p + outputOffset, (size_t)actualInputLen);

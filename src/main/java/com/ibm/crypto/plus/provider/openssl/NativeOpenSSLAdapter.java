@@ -538,7 +538,7 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
     public int do_GCM_encrypt(long gcmCtx, byte[] key, int keyLen, byte[] iv, int ivLen, byte[] input, int inOffset,
             int inLen, byte[] ciphertext, int ciphertextOffset, byte[] aad, int aadLen, byte[] tag, int tagLen)
             throws OpenSSLException {
-        if (ciphertextOffset < 0 || inLen < 0 || ciphertextOffset + inLen > ciphertext.length) {
+        if (ciphertextOffset < 0 || inLen < 0 || (long) ciphertextOffset + inLen > ciphertext.length) {
             throw new OpenSSLException("GCM encrypt: ciphertext buffer too small or invalid offset");
         }
         if (tagLen < 0 || tagLen > tag.length) {
@@ -573,7 +573,7 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
             int cipherOffset, int cipherLen, byte[] plaintext, int plaintextOffset, byte[] aad, int aadLen, int tagLen)
             throws OpenSSLException {
         if (cipherOffset < 0 || cipherLen < 0 || tagLen < 0 ||
-                cipherOffset + cipherLen + tagLen > ciphertext.length) {
+                (long) cipherOffset + cipherLen + tagLen > ciphertext.length) {
             throw new OpenSSLException("GCM decrypt: ciphertext buffer too small or invalid offset/length");
         }
         int ctxKeyLen = CIPHER_getKeyLength(gcmCtx);
