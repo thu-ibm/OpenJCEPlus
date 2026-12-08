@@ -41,6 +41,8 @@
 
 #define DEFAULT_PUBLIC_EXPONENT 65537UL
 
+#define MAX_RSA_KEY_BITS 16384
+
 /* Padding IDs, must match com.ibm.crypto.plus.provider.base.RSAPadding. */
 #define RSA_PADDING_ID_NONE  0
 #define RSA_PADDING_ID_PKCS1 1
@@ -124,7 +126,7 @@ static RSA *rsaFromNED(BIGNUM *n, BIGNUM *e, BIGNUM *d)
 /*
  * Parses a PKCS#1 RSAPrivateKey. Full CRT keys are returned as parsed. Keys
  * without CRT parameters, or that OpenSSL rejects (e == 0), are rebuilt from
- * n, e, d with e defaulting to 65537.
+ * n, e, d with e defaulting to 65537 (blinding is disabled in that case).
  */
 static RSA *parseRsaPrivateKey(const unsigned char *data, long len)
 {
@@ -132,6 +134,7 @@ static RSA *parseRsaPrivateKey(const unsigned char *data, long len)
     const unsigned char *q   = data;
     const unsigned char *end = data + len;
     const BIGNUM        *pf  = NULL;
+    const BIGNUM        *qf  = NULL;
     const BIGNUM        *rn  = NULL;
     const BIGNUM        *re  = NULL;
     const BIGNUM        *rd  = NULL;
@@ -140,24 +143,32 @@ static RSA *parseRsaPrivateKey(const unsigned char *data, long len)
     BIGNUM              *e   = NULL;
     BIGNUM              *d   = NULL;
     size_t               seqLen = 0;
+    int                  eKnown = 0;
     RSA                 *rsa = d2i_RSAPrivateKey(NULL, &p, len);
 
     if (rsa != NULL) {
-        RSA_get0_factors(rsa, &pf, NULL);
-        if (pf != NULL && !BN_is_zero(pf)) {
+        if (p != end) {
+            RSA_free(rsa);
+            return NULL;
+        }
+        RSA_get0_factors(rsa, &pf, &qf);
+        if (pf != NULL && !BN_is_zero(pf) && qf != NULL && !BN_is_zero(qf)) {
             return rsa;
         }
         RSA_get0_key(rsa, &rn, &re, &rd);
-        n = BN_dup(rn);
-        e = BN_dup(re);
-        d = BN_dup(rd);
+        n = (rn != NULL) ? BN_dup(rn) : NULL;
+        e = (re != NULL) ? BN_dup(re) : NULL;
+        d = (rd != NULL) ? BN_dup(rd) : NULL;
+        if (n == NULL || e == NULL || d == NULL) {
+            RSA_free(rsa);
+            goto fail;
+        }
         RSA_free(rsa);
     } else {
         ERR_clear_error();
-        if (!derEnter(&q, end, 0x30, &seqLen)) {
+        if (!derEnter(&q, end, 0x30, &seqLen) || seqLen != (size_t)(end - q)) {
             return NULL;
         }
-        end = q + seqLen;
         ver = derReadInteger(&q, end);
         if (ver == NULL) {
             return NULL;
@@ -168,18 +179,18 @@ static RSA *parseRsaPrivateKey(const unsigned char *data, long len)
         d = (e != NULL) ? derReadInteger(&q, end) : NULL;
     }
 
-    if (n == NULL || d == NULL) {
+    if (n == NULL || e == NULL || d == NULL) {
         goto fail;
     }
-    if (e == NULL || BN_is_zero(e)) {
-        if (e == NULL) {
-            e = BN_new();
-        }
-        if (e == NULL || !BN_set_word(e, DEFAULT_PUBLIC_EXPONENT)) {
-            goto fail;
-        }
+    eKnown = !BN_is_zero(e);
+    if (!eKnown && !BN_set_word(e, DEFAULT_PUBLIC_EXPONENT)) {
+        goto fail;
     }
-    return rsaFromNED(n, e, d);
+    rsa = rsaFromNED(n, e, d);
+    if (rsa != NULL && !eKnown) {
+        RSA_set_flags(rsa, RSA_FLAG_NO_BLINDING);
+    }
+    return rsa;
 
 fail:
     BN_free(n);
@@ -226,7 +237,8 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_RSAKEY_1ge
 
     ERR_clear_error();
 
-    if (numBits <= 0 || e <= 0 || (e & 1) == 0) {
+    if (numBits <= 0 || numBits > MAX_RSA_KEY_BITS
+            || e < 3 || e > (jlong)UINT32_MAX || (e & 1) == 0) {
         throwOSSLException(env, 0, "RSAKEY_generate: invalid key size or public exponent");
         return 0;
     }
@@ -326,6 +338,10 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_RSAKEY_1cr
     }
     p   = (const unsigned char *)pin.p;
     rsa = d2i_RSAPublicKey(NULL, &p, (long)pin.len);
+    if (rsa != NULL && p != (const unsigned char *)pin.p + pin.len) {
+        RSA_free(rsa);
+        rsa = NULL;
+    }
     unpinArray(env, &pin, 0, 0);
 
     if (rsa == NULL) {
@@ -433,7 +449,7 @@ Java_com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation_RSAKEY_1si
     (void)cls;
     (void)osslContextId;
 
-    return (pkey == NULL) ? 0 : (jint)EVP_PKEY_get_size(pkey);
+    return (pkey == NULL || EVP_PKEY_get_size(pkey) < 0) ? 0 : (jint)EVP_PKEY_get_size(pkey);
 }
 
 /*
@@ -522,7 +538,7 @@ static jint rsaRawOp(JNIEnv *env, RsaRawOp op, jlong keyId, jint paddingId,
     } else {
         r = RSA_public_decrypt((int)inLen, (const unsigned char *)inPin.p + inOff, tmp, rsa, pad);
     }
-    unpinArray(env, &inPin, 0, 0);
+    unpinArray(env, &inPin, 0, 1);
 
     if (r < 0) {
         osslCheckStatus();

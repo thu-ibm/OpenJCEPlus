@@ -11,8 +11,7 @@
  * PKCS#1 v1.5 signing/verification.
  *
  * SIGNATURE_sign / SIGNATURE_verify receive a live digest context and a key
- * handle (EVP_PKEY*). The key type selects the algorithm; only RSA is
- * implemented so far, other key types are rejected with an exception.
+ * handle (EVP_PKEY*). The key type selects the algorithm.
  *
  * RSA_sign / RSA_verify are used (rather than EVP_PKEY_sign) because they
  * accept n/e/d-only private keys and wrap the hash in a DigestInfo.
