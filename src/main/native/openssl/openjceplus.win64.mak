@@ -21,7 +21,9 @@ OBJS= \
 	$(HOSTOUT)/KEM.obj \
 	$(HOSTOUT)/MLKey.obj \
 	$(HOSTOUT)/Random.obj \
+	$(HOSTOUT)/RSAKey.obj \
 	$(HOSTOUT)/SharedJNIUtils.obj \
+	$(HOSTOUT)/Signature.obj \
 	$(HOSTOUT)/SignaturePQC.obj \
 	$(HOSTOUT)/StaticStub.obj \
 	$(HOSTOUT)/SymmetricCipher.obj \

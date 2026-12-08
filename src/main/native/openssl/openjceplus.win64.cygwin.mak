@@ -21,7 +21,9 @@ OBJS= \
 	KEM.obj \
 	MLKey.obj \
 	Random.obj \
+	RSAKey.obj \
 	SharedJNIUtils.obj \
+	Signature.obj \
 	SignaturePQC.obj \
 	StaticStub.obj \
 	SymmetricCipher.obj \

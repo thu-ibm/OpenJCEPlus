@@ -31,7 +31,9 @@ OBJS = \
 	${HOSTOUT}/KEM.o \
 	${HOSTOUT}/MLKey.o \
 	${HOSTOUT}/Random.o \
+	${HOSTOUT}/RSAKey.o \
 	${HOSTOUT}/SharedJNIUtils.o \
+	${HOSTOUT}/Signature.o \
 	${HOSTOUT}/SignaturePQC.o \
 	${HOSTOUT}/StaticStub.o \
 	${HOSTOUT}/SymmetricCipher.o \

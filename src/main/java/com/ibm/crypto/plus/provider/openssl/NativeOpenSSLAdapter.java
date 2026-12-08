@@ -840,17 +840,15 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
     @Override
     public int RSACIPHER_private_encrypt(long rsaKeyId, int rsaPaddingId, byte[] plaintext, int plaintextOffset,
             int plaintextLen, byte[] ciphertext, int ciphertextOffset, boolean convertKey) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSACIPHER_private_encrypt(osslContext.getId(), rsaKeyId, rsaPaddingId,
-        //     plaintext, plaintextOffset, plaintextLen, ciphertext, ciphertextOffset, convertKey);
-        throw new UnsupportedOperationException("RSACIPHER_private_encrypt");
+        return NativeOpenSSLImplementation.RSACIPHER_private_encrypt(osslContext.getId(), rsaKeyId, rsaPaddingId,
+            plaintext, plaintextOffset, plaintextLen, ciphertext, ciphertextOffset, convertKey);
     }
 
     @Override
     public int RSACIPHER_public_decrypt(long rsaKeyId, int rsaPaddingId, byte[] ciphertext, int ciphertextOffset,
             int ciphertextLen, byte[] plaintext, int plaintextOffset) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSACIPHER_public_decrypt(osslContext.getId(), rsaKeyId, rsaPaddingId,
-        //     ciphertext, ciphertextOffset, ciphertextLen, plaintext, plaintextOffset);
-        throw new UnsupportedOperationException("RSACIPHER_public_decrypt");
+        return NativeOpenSSLImplementation.RSACIPHER_public_decrypt(osslContext.getId(), rsaKeyId, rsaPaddingId,
+            ciphertext, ciphertextOffset, ciphertextLen, plaintext, plaintextOffset);
     }
 
     @Override
@@ -931,44 +929,37 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public long RSAKEY_generate(int numBits, long e) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSAKEY_generate(osslContext.getId(), numBits, e);
-        throw new UnsupportedOperationException("RSAKEY_generate");
+        return NativeOpenSSLImplementation.RSAKEY_generate(osslContext.getId(), numBits, e);
     }
 
     @Override
     public long RSAKEY_createPrivateKey(byte[] privateKeyBytes) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSAKEY_createPrivateKey(osslContext.getId(), privateKeyBytes);
-        throw new UnsupportedOperationException("RSAKEY_createPrivateKey");
+        return NativeOpenSSLImplementation.RSAKEY_createPrivateKey(osslContext.getId(), privateKeyBytes);
     }
 
     @Override
     public long RSAKEY_createPublicKey(byte[] publicKeyBytes) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSAKEY_createPublicKey(osslContext.getId(), publicKeyBytes);
-        throw new UnsupportedOperationException("RSAKEY_createPublicKey");
+        return NativeOpenSSLImplementation.RSAKEY_createPublicKey(osslContext.getId(), publicKeyBytes);
     }
 
     @Override
     public byte[] RSAKEY_getPrivateKeyBytes(long rsaKeyId) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSAKEY_getPrivateKeyBytes(osslContext.getId(), rsaKeyId);
-        throw new UnsupportedOperationException("RSAKEY_getPrivateKeyBytes");
+        return NativeOpenSSLImplementation.RSAKEY_getPrivateKeyBytes(osslContext.getId(), rsaKeyId);
     }
 
     @Override
     public byte[] RSAKEY_getPublicKeyBytes(long rsaKeyId) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSAKEY_getPublicKeyBytes(osslContext.getId(), rsaKeyId);
-        throw new UnsupportedOperationException("RSAKEY_getPublicKeyBytes");
+        return NativeOpenSSLImplementation.RSAKEY_getPublicKeyBytes(osslContext.getId(), rsaKeyId);
     }
 
     @Override
     public int RSAKEY_size(long rsaKeyId) {
-        // return NativeOpenSSLImplementation.RSAKEY_size(osslContext.getId(), rsaKeyId);
-        throw new UnsupportedOperationException("RSAKEY_size");
+        return NativeOpenSSLImplementation.RSAKEY_size(osslContext.getId(), rsaKeyId);
     }
 
     @Override
     public void RSAKEY_delete(long rsaKeyId) {
-        // NativeOpenSSLImplementation.RSAKEY_delete(osslContext.getId(), rsaKeyId);
-        throw new UnsupportedOperationException("RSAKEY_delete");
+        NativeOpenSSLImplementation.RSAKEY_delete(osslContext.getId(), rsaKeyId);
     }
 
     @Override
@@ -1033,8 +1024,7 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public void PKEY_delete(long pkeyId) throws OpenSSLException {
-        // NativeOpenSSLImplementation.PKEY_delete(osslContext.getId(), pkeyId);
-        throw new UnsupportedOperationException("PKEY_delete");
+        NativeOpenSSLImplementation.PKEY_delete(osslContext.getId(), pkeyId);
     }
 
     @Override
@@ -1097,14 +1087,12 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public byte[] SIGNATURE_sign(long digestId, long pkeyId, boolean convert) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.SIGNATURE_sign(osslContext.getId(), digestId, pkeyId, convert);
-        throw new UnsupportedOperationException("SIGNATURE_sign");
+        return NativeOpenSSLImplementation.SIGNATURE_sign(osslContext.getId(), digestId, pkeyId, convert);
     }
 
     @Override
     public boolean SIGNATURE_verify(long digestId, long pkeyId, byte[] sigBytes) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.SIGNATURE_verify(osslContext.getId(), digestId, pkeyId, sigBytes);
-        throw new UnsupportedOperationException("SIGNATURE_verify");
+        return NativeOpenSSLImplementation.SIGNATURE_verify(osslContext.getId(), digestId, pkeyId, sigBytes);
     }
 
     @Override
@@ -1193,15 +1181,13 @@ public abstract class NativeOpenSSLAdapter implements NativeInterface {
 
     @Override
     public byte[] RSASSL_SIGNATURE_sign(byte[] digest, long rsaKeyId) throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSASSL_SIGNATURE_sign(osslContext.getId(), digest, rsaKeyId);
-        throw new UnsupportedOperationException("RSASSL_SIGNATURE_sign");
+        return NativeOpenSSLImplementation.RSASSL_SIGNATURE_sign(osslContext.getId(), digest, rsaKeyId);
     }
 
     @Override
     public boolean RSASSL_SIGNATURE_verify(byte[] digest, long rsaKeyId, byte[] sigBytes, boolean convert)
             throws OpenSSLException {
-        // return NativeOpenSSLImplementation.RSASSL_SIGNATURE_verify(osslContext.getId(), digest, rsaKeyId, sigBytes, convert);
-        throw new UnsupportedOperationException("RSASSL_SIGNATURE_verify");
+        return NativeOpenSSLImplementation.RSASSL_SIGNATURE_verify(osslContext.getId(), digest, rsaKeyId, sigBytes, convert);
     }
 
     @Override
