@@ -113,6 +113,7 @@ typedef struct {
 //============================================================================
 
 int checkRange(JNIEnv *env, jbyteArray arr, jint off, jlong required, const char *msg);
+int checkAad(JNIEnv *env, jbyteArray aad, jint aadLen, const char *msg);
 
 //============================================================================
 // Memory helpers

@@ -28,19 +28,6 @@
 #define MIN_CCM_IV_SIZE  7
 #define OPENSSL_TAG_MISMATCH_ERROR -6
 
-/* Validates the AAD arguments. Returns 1 if valid, 0 otherwise (exception thrown). */
-static int checkAad(JNIEnv *env, jbyteArray aad, jint aadLen, const char *msg)
-{
-    if (aadLen < 0 || (aad == NULL && aadLen > 0)) {
-        throwOSSLException(env, 0, msg);
-        return 0;
-    }
-    if (aadLen > 0) {
-        return checkRange(env, aad, 0, aadLen, msg);
-    }
-    return 1;
-}
-
 /*
  * Class:     com_ibm_crypto_plus_provider_openssl_NativeOpenSSLImplementation
  * Method:    CCM_init

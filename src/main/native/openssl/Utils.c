@@ -345,6 +345,19 @@ int checkRange(JNIEnv *env, jbyteArray arr, jint off, jlong required,
     return 1;
 }
 
+/* Validates the AAD arguments. Returns 1 if valid, 0 otherwise (exception thrown). */
+int checkAad(JNIEnv *env, jbyteArray aad, jint aadLen, const char *msg)
+{
+    if (aadLen < 0 || (aad == NULL && aadLen > 0)) {
+        throwOSSLException(env, 0, msg);
+        return 0;
+    }
+    if (aadLen > 0) {
+        return checkRange(env, aad, 0, aadLen, msg);
+    }
+    return 1;
+}
+
 //============================================================================
 // Memory helpers
 //============================================================================
